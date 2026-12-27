@@ -1,0 +1,33 @@
+name: Verify
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  checks:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --global pnpm@11.25.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm test:coverage
+      - run: pnpm test:integration
+      - run: pnpm package
+      - if: runner.os == 'Linux'
+        run: xvfb-run -a pnpm test:e2e
+      - if: runner.os != 'Linux'
+        run: pnpm test:e2e
+      - uses: actions/upload-artifact@v4
+        with:
+          name: checks-${{ runner.os }}
+          path: |
+            dist/
+            coverage/

@@ -1,0 +1,17 @@
+FROM node:24-bookworm-slim
+RUN apt-get update && apt-get install --no-install-recommends -y ca-certificates openssl libgtk-3-0 libasound2 libnss3 libxss1 libgbm1 libx11-xcb1 libxkbfile1 libsecret-1-0 xvfb xauth dbus-x11 fonts-dejavu-core libdrm2 libxtst6 libxshmfence1 libxcomposite1 libxdamage1 libxrandr2 && rm -rf /var/lib/apt/lists/*
+RUN npm install -g pnpm@11.25.0
+USER node
+WORKDIR /home/node/relay
+COPY --chown=node:node package.json pnpm-workspace.yaml pnpm-lock.yaml ./
+COPY --chown=node:node apps/server/package.json ./apps/server/
+COPY --chown=node:node apps/extension/package.json ./apps/extension/
+RUN pnpm install --frozen-lockfile
+RUN node -e "require('@vscode/test-electron').downloadAndUnzipVSCode()"
+USER root
+RUN apt-get update && apt-get install --no-install-recommends -y scrot xdotool && rm -rf /var/lib/apt/lists/*
+USER node
+COPY --chown=node:node . .
+RUN pnpm typecheck && pnpm test && pnpm build
+ENV RELAY_CONTAINER=1
+CMD ["xvfb-run","-a","dbus-run-session","--","node","scripts/e2e.mjs"]

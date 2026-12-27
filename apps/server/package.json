@@ -1,0 +1,6 @@
+{
+  "name": "@coderelay/server",
+  "private": true,
+  "version": "0.2.0",
+  "main": "dist/index.cjs"
+}

@@ -1,0 +1,27 @@
+# CodeRelay protocol v1
+
+Connect to /v1 over WebSocket. Use TLS outside explicit local modes. One binary MessagePack map per frame with integer v equal to 1 and string t. The exact Zod schemas are in packages/protocol/index.ts. Use pack and unpack to interoperate. Unknown versions and malformed messages are rejected. Extra properties have no authority. IDs are 16 random bytes in lowercase hex, bearer secrets 32 bytes in hex. Timestamps use Unix milliseconds.
+
+| Client message             | Payload and result                                                                                                                                                  |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| create                     | name, optional color, title, limit and minutes. Establishes host                                                                                                    |
+| join                       | room, token, name and optional color. Role comes from the current invitation                                                                                        |
+| resume                     | room and token. Supersedes the earlier socket, including when locked                                                                                                |
+| invite, revoke             | Host selects editor or viewer role for invite. Reply contains room and token. Revoke clears it                                                                      |
+| settings, lock, role, kick | Host supplies limit and minutes, boolean value, id and role, or id respectively                                                                                     |
+| name, leave, end           | Update own name, release membership or end as host                                                                                                                  |
+| add, rename, delete        | path, dir and text for creation. id and rev for a move or delete. A move also needs the new path. Conflicts require refreshing state                                |
+| sync                       | id and raw Yjs state vector. Subscribes to updates. Reply contains id, y-protocols SyncStep2 bytes in data and server vector                                        |
+| update                     | id, epoch, monotonically increasing local seq and raw Yjs v1 update bytes. Sender gets ack with id and seq. Other subscribers get update with id and data           |
+| unsubscribe                | id. Stops streaming a closed file                                                                                                                                   |
+| presence                   | cursor is null or a map of doc and encoded Yjs relative positions a and b. Server adds member id. The awareness clock is local and transport relies on socket order |
+| chat                       | body and optional location containing doc and zero-based line. Relay supplies name, color, system and at                                                            |
+| record, erase, history     | Host sends boolean value to start or stop, erase clears the recording, history returns events with at, by, what and optional snapshot files or id and data          |
+
+Creation optionally carries accessKey (32–256 characters). This credential is specific to the server. Host-only privateAdd carries path, text and a readers array of member IDs. Host-only access replaces a file's readers with an array or null for unrestricted access. An empty list grants only the host. A change rotates affected write epochs. Only hosts see the saved lists. A separate privateAdd discriminant makes an old relay reject the operation rather than expose a restricted file as public.
+
+A successful exchange begins with welcome containing room, id and token, then state containing title, locked, recording, limit, expires, members and files. A change broadcasts a fresh state. Errors carry body, fatal and optional document id. A fatal error closes access. The invite format is `coderelay://join/ROOM?server=ENCODED_ENDPOINT#TOKEN`, or paste `ROOM.TOKEN` against a configured server.
+
+The complete document is never required for an ordinary keystroke. On recovery, compare the membership epoch first. Apply the missing server structures, then send the local difference against the returned vector only when dirty and still authorized. Yjs handles duplicate document structures. Control commands are ordered over the live connection and are not automatically replayed. An ack confirms in-memory acceptance for ephemeral sessions and a completed database write for persistent ones.
+
+Client frames are limited to 4 MiB, server frames to 16 MiB. The server permits an initial 300 credits and refills 100 per second per socket. Each frame costs one credit per started 64 KiB. It pings every 15 seconds and terminates a missed pong on the next check. The handshake deadline is 10 seconds. Slow peers are disconnected. Sessions allow 64 identities, 256 entries, 16 MiB of encoded documents and a 10 MiB estimated recording budget. A file has an additional 2,800,000 byte encoded history ceiling. Inspect the [Yjs update API](https://docs.yjs.dev/api/document-updates) and [y-protocols](https://github.com/yjs/y-protocols) for binary details.

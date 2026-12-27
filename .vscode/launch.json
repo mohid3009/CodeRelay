@@ -1,0 +1,31 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "CodeRelay Host",
+      "type": "extensionHost",
+      "request": "launch",
+      "runtimeExecutable": "${execPath}",
+      "args": [
+        "--extensionDevelopmentPath=${workspaceFolder}/apps/extension",
+        "--user-data-dir=${workspaceFolder}/.vscode-test/Host",
+        "--extensions-dir=${workspaceFolder}/.vscode-test/Host-extensions",
+        "--skip-welcome"
+      ],
+      "preLaunchTask": "Build CodeRelay"
+    },
+    {
+      "name": "CodeRelay Guest",
+      "type": "extensionHost",
+      "request": "launch",
+      "runtimeExecutable": "${execPath}",
+      "args": [
+        "--extensionDevelopmentPath=${workspaceFolder}/apps/extension",
+        "--user-data-dir=${workspaceFolder}/.vscode-test/Guest",
+        "--extensions-dir=${workspaceFolder}/.vscode-test/Guest-extensions",
+        "--skip-welcome"
+      ],
+      "preLaunchTask": "Build CodeRelay"
+    }
+  ]
+}

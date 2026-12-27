@@ -1,0 +1,9 @@
+packages:
+  - apps/*
+  - packages/*
+allowBuilds:
+  "@vscode/vsce-sign": false
+  esbuild: true
+minimumReleaseAge: 0
+overrides:
+  "@vscode/vsce>minimatch": 11.0.22

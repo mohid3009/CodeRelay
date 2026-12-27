@@ -1,0 +1,9 @@
+**
+!dist/extension.cjs
+!dist/THIRD_PARTY.txt
+!resources/relay.svg
+!resources/icon.png
+!README.md
+!CHANGELOG.md
+!LICENSE
+!package.json

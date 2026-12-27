@@ -1,0 +1,724 @@
+{
+  "name": "coderelay",
+  "displayName": "CodeRelay",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Pair program in shared virtual files with live cursors and a self-hosted server.",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "categories": [
+    "Other",
+    "Education"
+  ],
+  "keywords": [
+    "collaboration",
+    "pair programming",
+    "Yjs",
+    "self-hosted"
+  ],
+  "main": "./dist/extension.cjs",
+  "extensionKind": [
+    "ui"
+  ],
+  "icon": "resources/icon.png",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "Local file sharing is disabled in Restricted Mode."
+    },
+    "virtualWorkspaces": {
+      "supported": true
+    }
+  },
+  "activationEvents": [
+    "onFileSystem:coderelay"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "coderelay.start",
+        "title": "Start Session",
+        "category": "CodeRelay",
+        "enablement": "!coderelay.active"
+      },
+      {
+        "command": "coderelay.join",
+        "title": "Join Session",
+        "category": "CodeRelay",
+        "enablement": "!coderelay.active"
+      },
+      {
+        "command": "coderelay.leave",
+        "title": "Leave Session",
+        "category": "CodeRelay",
+        "enablement": "coderelay.active"
+      },
+      {
+        "command": "coderelay.end",
+        "title": "End Session",
+        "category": "CodeRelay",
+        "enablement": "coderelay.host"
+      },
+      {
+        "command": "coderelay.invite",
+        "title": "Copy Invitation Link",
+        "category": "CodeRelay",
+        "enablement": "coderelay.host"
+      },
+      {
+        "command": "coderelay.share",
+        "title": "Share Current File",
+        "category": "CodeRelay",
+        "enablement": "coderelay.host"
+      },
+      {
+        "command": "coderelay.folder",
+        "title": "Share Folder",
+        "category": "CodeRelay",
+        "enablement": "coderelay.host",
+        "icon": "$(new-folder)"
+      },
+      {
+        "command": "coderelay.files",
+        "title": "Share Selected Files",
+        "category": "CodeRelay",
+        "enablement": "coderelay.host"
+      },
+      {
+        "command": "coderelay.remove",
+        "title": "Stop Sharing File",
+        "category": "CodeRelay",
+        "enablement": "coderelay.host"
+      },
+      {
+        "command": "coderelay.follow",
+        "title": "Follow Participant",
+        "category": "CodeRelay",
+        "enablement": "coderelay.active"
+      },
+      {
+        "command": "coderelay.unfollow",
+        "title": "Stop Following",
+        "category": "CodeRelay",
+        "enablement": "coderelay.active"
+      },
+      {
+        "command": "coderelay.people",
+        "title": "Show Participants",
+        "category": "CodeRelay",
+        "enablement": "coderelay.active"
+      },
+      {
+        "command": "coderelay.role",
+        "title": "Manage Permissions",
+        "category": "CodeRelay",
+        "enablement": "coderelay.host"
+      },
+      {
+        "command": "coderelay.kick",
+        "title": "Remove Participant",
+        "category": "CodeRelay",
+        "enablement": "coderelay.host"
+      },
+      {
+        "command": "coderelay.lock",
+        "title": "Lock Session",
+        "category": "CodeRelay",
+        "enablement": "coderelay.host"
+      },
+      {
+        "command": "coderelay.unlock",
+        "title": "Unlock Session",
+        "category": "CodeRelay",
+        "enablement": "coderelay.host"
+      },
+      {
+        "command": "coderelay.chat",
+        "title": "Open Chat",
+        "category": "CodeRelay",
+        "enablement": "coderelay.active"
+      },
+      {
+        "command": "coderelay.record",
+        "title": "Start Recording",
+        "category": "CodeRelay",
+        "enablement": "coderelay.host"
+      },
+      {
+        "command": "coderelay.stopRecord",
+        "title": "Stop Recording",
+        "category": "CodeRelay",
+        "enablement": "coderelay.host"
+      },
+      {
+        "command": "coderelay.history",
+        "title": "View Session History",
+        "category": "CodeRelay",
+        "enablement": "coderelay.host"
+      },
+      {
+        "command": "coderelay.server",
+        "title": "Configure Server",
+        "category": "CodeRelay"
+      },
+      {
+        "command": "coderelay.name",
+        "title": "Change Display Name",
+        "category": "CodeRelay"
+      },
+      {
+        "command": "coderelay.info",
+        "title": "Show Connection Information",
+        "category": "CodeRelay"
+      },
+      {
+        "command": "coderelay.logs",
+        "title": "Open Logs",
+        "category": "CodeRelay"
+      },
+      {
+        "command": "coderelay.diagnostics",
+        "title": "Run Diagnostics",
+        "category": "CodeRelay"
+      },
+      {
+        "command": "coderelay.local",
+        "title": "Start Local Server",
+        "category": "CodeRelay"
+      },
+      {
+        "command": "coderelay.lan",
+        "title": "Start LAN Server",
+        "category": "CodeRelay"
+      },
+      {
+        "command": "coderelay.stopServer",
+        "title": "Stop Bundled Server",
+        "category": "CodeRelay"
+      },
+      {
+        "command": "coderelay.settings",
+        "title": "Session Settings",
+        "category": "CodeRelay",
+        "enablement": "coderelay.host"
+      },
+      {
+        "command": "coderelay.revoke",
+        "title": "Revoke Invitations",
+        "category": "CodeRelay",
+        "enablement": "coderelay.host"
+      },
+      {
+        "command": "coderelay.newFile",
+        "title": "New Shared File",
+        "category": "CodeRelay",
+        "enablement": "coderelay.editable",
+        "icon": "$(new-file)"
+      },
+      {
+        "command": "coderelay.mkdir",
+        "title": "New Shared Directory",
+        "category": "CodeRelay",
+        "enablement": "coderelay.editable"
+      },
+      {
+        "command": "coderelay.rename",
+        "title": "Rename Shared File",
+        "category": "CodeRelay",
+        "enablement": "coderelay.editable"
+      },
+      {
+        "command": "coderelay.undo",
+        "title": "Undo My Edit",
+        "category": "CodeRelay",
+        "enablement": "coderelay.editable"
+      },
+      {
+        "command": "coderelay.redo",
+        "title": "Redo My Edit",
+        "category": "CodeRelay",
+        "enablement": "coderelay.editable"
+      },
+      {
+        "command": "coderelay.erase",
+        "title": "Delete Recording",
+        "category": "CodeRelay",
+        "enablement": "coderelay.host"
+      },
+      {
+        "command": "coderelay.recent",
+        "title": "Recent Sessions",
+        "category": "CodeRelay",
+        "enablement": "!coderelay.active"
+      },
+      {
+        "command": "coderelay.export",
+        "title": "Export Shared File",
+        "category": "CodeRelay",
+        "enablement": "coderelay.active"
+      },
+      {
+        "command": "coderelay.help",
+        "title": "Getting Started",
+        "category": "CodeRelay"
+      },
+      {
+        "command": "coderelay.retry",
+        "title": "Reconnect",
+        "category": "CodeRelay"
+      },
+      {
+        "command": "coderelay.snippet",
+        "title": "Send Selection to Chat",
+        "category": "CodeRelay",
+        "enablement": "coderelay.active"
+      },
+      {
+        "command": "coderelay.location",
+        "title": "Share Location in Chat",
+        "category": "CodeRelay",
+        "enablement": "coderelay.active"
+      },
+      {
+        "command": "coderelay.open",
+        "title": "Open Shared File",
+        "category": "CodeRelay",
+        "enablement": "coderelay.active"
+      },
+      {
+        "command": "coderelay.message",
+        "title": "Send Chat Message",
+        "category": "CodeRelay",
+        "enablement": "coderelay.active",
+        "icon": "$(comment)"
+      },
+      {
+        "command": "coderelay.access",
+        "title": "Manage File Access",
+        "category": "CodeRelay",
+        "enablement": "coderelay.host"
+      },
+      {
+        "command": "coderelay.archive",
+        "title": "Open Recording Archive",
+        "category": "CodeRelay"
+      },
+      {
+        "command": "coderelay.creationKey",
+        "title": "Set Server Creation Key",
+        "category": "CodeRelay"
+      },
+      {
+        "command": "coderelay.drafts",
+        "title": "Recover Local Drafts",
+        "category": "CodeRelay"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "coderelay",
+          "title": "CodeRelay",
+          "icon": "resources/relay.svg"
+        }
+      ]
+    },
+    "views": {
+      "coderelay": [
+        {
+          "id": "coderelay.session",
+          "name": "Session"
+        },
+        {
+          "id": "coderelay.participants",
+          "name": "Participants",
+          "when": "coderelay.active"
+        },
+        {
+          "id": "coderelay.files",
+          "name": "Shared Files",
+          "when": "coderelay.active"
+        },
+        {
+          "id": "coderelay.chat",
+          "name": "Chat",
+          "when": "coderelay.active"
+        },
+        {
+          "id": "coderelay.controls",
+          "name": "Session Controls",
+          "when": "coderelay.active"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "coderelay.session",
+        "contents": "Share a private coding session.\n[Start Session](command:coderelay.start)\n[Join Session](command:coderelay.join)\n[Start Local Server](command:coderelay.local)\n[Recent Sessions](command:coderelay.recent)\n[Server Settings](command:coderelay.server)\n[Getting Started](command:coderelay.help)",
+        "when": "!coderelay.active"
+      },
+      {
+        "view": "coderelay.files",
+        "contents": "No shared files yet.\n[Share Current File](command:coderelay.share)",
+        "when": "coderelay.host"
+      },
+      {
+        "view": "coderelay.chat",
+        "contents": "[Send a message](command:coderelay.message)"
+      }
+    ],
+    "menus": {
+      "view/item/context": [
+        {
+          "command": "coderelay.role",
+          "when": "viewItem == member && coderelay.host",
+          "group": "coderelay@0"
+        },
+        {
+          "command": "coderelay.kick",
+          "when": "viewItem == member && coderelay.host",
+          "group": "coderelay@1"
+        },
+        {
+          "command": "coderelay.follow",
+          "when": "viewItem == member && coderelay.active",
+          "group": "coderelay@2"
+        },
+        {
+          "command": "coderelay.rename",
+          "when": "viewItem == shared && coderelay.editable",
+          "group": "coderelay@0"
+        },
+        {
+          "command": "coderelay.remove",
+          "when": "viewItem == shared && coderelay.host",
+          "group": "coderelay@1"
+        },
+        {
+          "command": "coderelay.export",
+          "when": "viewItem == shared && coderelay.active",
+          "group": "coderelay@2"
+        },
+        {
+          "command": "coderelay.access",
+          "when": "viewItem == shared && coderelay.host",
+          "group": "coderelay@4"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "coderelay.files",
+          "when": "resourceScheme == file && !explorerResourceIsFolder && coderelay.host",
+          "group": "coderelay@0"
+        },
+        {
+          "command": "coderelay.folder",
+          "when": "resourceScheme == file && explorerResourceIsFolder && coderelay.host",
+          "group": "coderelay@0"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "coderelay.undo",
+          "when": "resourceScheme == coderelay && coderelay.editable",
+          "group": "coderelay@0"
+        },
+        {
+          "command": "coderelay.redo",
+          "when": "resourceScheme == coderelay && coderelay.editable",
+          "group": "coderelay@1"
+        },
+        {
+          "command": "coderelay.snippet",
+          "when": "resourceScheme == coderelay && coderelay.active",
+          "group": "coderelay@2"
+        },
+        {
+          "command": "coderelay.location",
+          "when": "resourceScheme == coderelay && coderelay.active",
+          "group": "coderelay@3"
+        },
+        {
+          "command": "coderelay.export",
+          "when": "resourceScheme == coderelay && coderelay.active",
+          "group": "coderelay@4"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "coderelay.message",
+          "when": "view == coderelay.chat",
+          "group": "navigation"
+        },
+        {
+          "command": "coderelay.newFile",
+          "when": "view == coderelay.files && coderelay.editable",
+          "group": "navigation"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "coderelay.start",
+          "when": "!coderelay.active"
+        },
+        {
+          "command": "coderelay.join",
+          "when": "!coderelay.active"
+        },
+        {
+          "command": "coderelay.leave",
+          "when": "coderelay.active"
+        },
+        {
+          "command": "coderelay.end",
+          "when": "coderelay.host"
+        },
+        {
+          "command": "coderelay.invite",
+          "when": "coderelay.host"
+        },
+        {
+          "command": "coderelay.share",
+          "when": "coderelay.host"
+        },
+        {
+          "command": "coderelay.folder",
+          "when": "coderelay.host"
+        },
+        {
+          "command": "coderelay.files",
+          "when": "coderelay.host"
+        },
+        {
+          "command": "coderelay.remove",
+          "when": "coderelay.host"
+        },
+        {
+          "command": "coderelay.follow",
+          "when": "coderelay.active"
+        },
+        {
+          "command": "coderelay.unfollow",
+          "when": "coderelay.active"
+        },
+        {
+          "command": "coderelay.people",
+          "when": "coderelay.active"
+        },
+        {
+          "command": "coderelay.role",
+          "when": "coderelay.host"
+        },
+        {
+          "command": "coderelay.kick",
+          "when": "coderelay.host"
+        },
+        {
+          "command": "coderelay.lock",
+          "when": "coderelay.host"
+        },
+        {
+          "command": "coderelay.unlock",
+          "when": "coderelay.host"
+        },
+        {
+          "command": "coderelay.chat",
+          "when": "coderelay.active"
+        },
+        {
+          "command": "coderelay.record",
+          "when": "coderelay.host"
+        },
+        {
+          "command": "coderelay.stopRecord",
+          "when": "coderelay.host"
+        },
+        {
+          "command": "coderelay.history",
+          "when": "coderelay.host"
+        },
+        {
+          "command": "coderelay.settings",
+          "when": "coderelay.host"
+        },
+        {
+          "command": "coderelay.revoke",
+          "when": "coderelay.host"
+        },
+        {
+          "command": "coderelay.newFile",
+          "when": "coderelay.editable"
+        },
+        {
+          "command": "coderelay.mkdir",
+          "when": "coderelay.editable"
+        },
+        {
+          "command": "coderelay.rename",
+          "when": "coderelay.editable"
+        },
+        {
+          "command": "coderelay.undo",
+          "when": "coderelay.editable"
+        },
+        {
+          "command": "coderelay.redo",
+          "when": "coderelay.editable"
+        },
+        {
+          "command": "coderelay.erase",
+          "when": "coderelay.host"
+        },
+        {
+          "command": "coderelay.recent",
+          "when": "!coderelay.active"
+        },
+        {
+          "command": "coderelay.export",
+          "when": "coderelay.active"
+        },
+        {
+          "command": "coderelay.snippet",
+          "when": "coderelay.active"
+        },
+        {
+          "command": "coderelay.location",
+          "when": "coderelay.active"
+        },
+        {
+          "command": "coderelay.open",
+          "when": "coderelay.active"
+        },
+        {
+          "command": "coderelay.message",
+          "when": "coderelay.active"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "CodeRelay",
+      "properties": {
+        "coderelay.displayName": {
+          "type": "string",
+          "default": "",
+          "description": "Name shown to other participants.",
+          "scope": "application"
+        },
+        "coderelay.serverUrl": {
+          "type": "string",
+          "default": "ws://127.0.0.1:7331/v1",
+          "description": "WebSocket endpoint ending in /v1.",
+          "scope": "application"
+        },
+        "coderelay.serverMode": {
+          "type": "string",
+          "default": "local",
+          "description": "LAN allows plaintext private IPv4 endpoints.",
+          "scope": "application",
+          "enum": [
+            "local",
+            "lan",
+            "remote"
+          ]
+        },
+        "coderelay.cursorColor": {
+          "type": "string",
+          "default": "#3794ff",
+          "description": "Preferred RGB color.",
+          "scope": "application",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "coderelay.showRemoteCursors": {
+          "type": "boolean",
+          "default": true,
+          "description": "Draw remote selections and carets.",
+          "scope": "application"
+        },
+        "coderelay.showParticipantNames": {
+          "type": "boolean",
+          "default": true,
+          "description": "Label remote carets.",
+          "scope": "application"
+        },
+        "coderelay.showJoinNotifications": {
+          "type": "boolean",
+          "default": true,
+          "description": "Notify on membership changes.",
+          "scope": "application"
+        },
+        "coderelay.autoReconnect": {
+          "type": "boolean",
+          "default": true,
+          "description": "Retry connections with exponential backoff.",
+          "scope": "application"
+        },
+        "coderelay.followMode": {
+          "type": "string",
+          "default": "untilInput",
+          "description": "Stop following on manual input or only by command.",
+          "scope": "application",
+          "enum": [
+            "untilInput",
+            "manual"
+          ]
+        },
+        "coderelay.maxFileSize": {
+          "type": "number",
+          "default": 1048576,
+          "description": "Maximum bytes per imported file.",
+          "scope": "application",
+          "minimum": 1,
+          "maximum": 1048576
+        },
+        "coderelay.ignorePatterns": {
+          "type": "array",
+          "default": [],
+          "description": "Additional gitignore patterns for imports.",
+          "scope": "application",
+          "items": {
+            "type": "string"
+          }
+        },
+        "coderelay.enableChatNotifications": {
+          "type": "boolean",
+          "default": true,
+          "description": "Notify on new chat messages.",
+          "scope": "application"
+        },
+        "coderelay.enableSessionHistory": {
+          "type": "boolean",
+          "default": true,
+          "description": "Allow explicit recording commands.",
+          "scope": "application"
+        },
+        "coderelay.logLevel": {
+          "type": "string",
+          "default": "info",
+          "description": "Local diagnostic verbosity.",
+          "scope": "application",
+          "enum": [
+            "off",
+            "info",
+            "debug"
+          ]
+        },
+        "coderelay.connectionTimeout": {
+          "type": "number",
+          "default": 10000,
+          "description": "Handshake timeout in milliseconds.",
+          "scope": "application",
+          "minimum": 1000,
+          "maximum": 60000
+        },
+        "coderelay.saveDrafts": {
+          "type": "boolean",
+          "default": true,
+          "scope": "application",
+          "description": "Save encrypted recovery copies of unacknowledged edits in this profile. Use Recover Local Drafts to review or delete."
+        }
+      }
+    }
+  }
+}
